@@ -17,9 +17,9 @@ describe("ProjectGallery", () => {
         expect(screen.getByText("3 screenshots")).toBeInTheDocument();
     });
 
-    it("leaves out the count for a single screenshot", () => {
+    it("shows a singular count for a single screenshot", () => {
         render(<ProjectGallery images={["/shots/one.png"]} title="App" />);
-        expect(screen.queryByText(/screenshots?$/)).not.toBeInTheDocument();
+        expect(screen.getByText("1 screenshot")).toBeInTheDocument();
     });
 
     it("opens the chosen screenshot in a viewer, steps through with arrow keys, and closes with Escape", async () => {

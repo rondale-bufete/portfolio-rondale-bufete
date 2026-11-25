@@ -23,7 +23,6 @@ function buildFacts(project) {
         { term: "Type", detail: provenanceLabel(project.provenance) },
         project.year && { term: "Year", detail: project.year },
         project.timeline && { term: "Timeline", detail: project.timeline },
-        project.outcome && { term: "Outcome", detail: project.outcome, isEmphasis: true },
     ].filter(Boolean);
 }
 
@@ -40,6 +39,11 @@ export default function ProjectHero({ project, lead }) {
 
             <div className="project-hero__body">
                 <div className="project-hero__intro">
+                    <p className="project-hero__eyebrow">
+                        <span>Project</span>
+                        {project.year && <span>{project.year}</span>}
+                        <span>{provenanceLabel(project.provenance)}</span>
+                    </p>
                     <Morph name={`project-title-${project.id}`}>
                         <h1 className="project-hero__title">{project.title}</h1>
                     </Morph>

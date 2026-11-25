@@ -31,7 +31,6 @@ describe("ProjectHero", () => {
 
         expect(within(facts).getByText("Role")).toBeInTheDocument();
         expect(within(facts).getByText("Client project")).toBeInTheDocument();
-        expect(within(facts).getByText("+60% collected income")).toBeInTheDocument();
         expect(within(facts).getByText("Kotlin")).toBeInTheDocument();
         expect(within(facts).queryByText("Year")).not.toBeInTheDocument();
         expect(within(facts).queryByText("Timeline")).not.toBeInTheDocument();

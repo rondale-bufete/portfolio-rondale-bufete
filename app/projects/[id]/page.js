@@ -54,18 +54,25 @@ export default async function ProjectDetailsPage({ params }) {
                     {(hasOverview || hasHighlights) && (
                         <div className="project-page__sections">
                             {hasOverview && (
-                                <ProjectSection id="overview" title="Overview">
+                                <ProjectSection id="overview" title="Overview" number="01">
                                     {overviewParagraphs.map((paragraph, index) => (
                                         <p key={index}>{paragraph}</p>
                                     ))}
                                 </ProjectSection>
                             )}
                             {hasHighlights && (
-                                <ProjectSection id="highlights" title="Highlights">
+                                <ProjectSection id="highlights" title="Highlights" number={hasOverview ? "02" : "01"}>
                                     <ProjectHighlights highlights={project.highlights} />
                                 </ProjectSection>
                             )}
                         </div>
+                    )}
+
+                    {project.outcome && (
+                        <aside className="project-outcome" aria-label="Project outcome" data-reveal>
+                            <p className="project-outcome__label">Outcome</p>
+                            <p className="project-outcome__value">{project.outcome}</p>
+                        </aside>
                     )}
 
                     <ProjectPager previous={previous} next={next} />

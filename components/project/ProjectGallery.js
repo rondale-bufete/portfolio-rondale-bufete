@@ -46,6 +46,10 @@ export default function ProjectGallery({ images = [], title }) {
     return (
         <section className="project-gallery" aria-label="Screenshots">
             <div className="project-gallery__inner">
+                <div className="project-gallery__header">
+                    <p>Project preview</p>
+                    <p>{count} {count === 1 ? "screenshot" : "screenshots"}</p>
+                </div>
                 <ul ref={stripRef} className="project-gallery__strip" onScroll={updateScroll}>
                     {images.map((src, index) => (
                         <li key={src} className="project-gallery__item">
@@ -72,7 +76,6 @@ export default function ProjectGallery({ images = [], title }) {
 
                 {count > 1 && (
                     <div className="project-gallery__bar">
-                        <p className="project-gallery__count">{count} screenshots</p>
                         {isScrollable && (
                             <div className="project-gallery__controls">
                                 <button
