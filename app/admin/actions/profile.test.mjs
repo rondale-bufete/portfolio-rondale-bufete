@@ -95,6 +95,14 @@ describe("updateProfileAction validation", () => {
         await updateProfileAction(formDataOf({ ...baseFields, github: "", linkedin: "" }));
         expect(upsert).toHaveBeenCalled();
     });
+
+    it("rejects invalid theme values before uploading or saving", async () => {
+        await expect(updateProfileAction(formDataOf({ ...baseFields, theme: "system" }))).rejects.toThrow(
+            "Theme must be light or dark"
+        );
+        expect(mockUploadAsset).not.toHaveBeenCalled();
+        expect(supabaseFrom).not.toHaveBeenCalled();
+    });
 });
 
 describe("updateProfileAction asset replacement", () => {
@@ -201,6 +209,32 @@ describe("updateProfileAction headline numbers", () => {
         );
         expect(mockUploadAsset).not.toHaveBeenCalled();
         expect(upsert).not.toHaveBeenCalled();
+    });
+});
+
+describe("updateProfileAction theme", () => {
+    let upsert;
+
+    beforeEach(() => {
+        mockIsAuthed.mockResolvedValue(true);
+        mockUploadAsset.mockReset();
+        mockUploadAsset.mockResolvedValue(null);
+        upsert = vi.fn(() => Promise.resolve({ data: null, error: null }));
+        supabaseFrom = vi.fn(() => {
+            const builder = createQueryBuilder({ data: null, error: null });
+            builder.upsert = upsert;
+            return builder;
+        });
+    });
+
+    it("stores the selected theme", async () => {
+        await updateProfileAction(formDataOf({ ...baseFields, theme: "dark" }));
+        expect(upsert.mock.calls[0][0].theme).toBe("dark");
+    });
+
+    it("omits the theme field for older forms without the migration-backed control", async () => {
+        await updateProfileAction(formDataOf(baseFields));
+        expect(upsert.mock.calls[0][0]).not.toHaveProperty("theme");
     });
 });
 

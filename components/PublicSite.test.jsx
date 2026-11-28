@@ -8,6 +8,16 @@ vi.mock("next/navigation", () => ({
 const { default: PublicSite } = await import("./PublicSite");
 
 describe("PublicSite chat widget", () => {
+    it("defaults the public theme to light", () => {
+        const { container } = render(<PublicSite profile={{ name: "Rondale" }} />);
+        expect(container.querySelector(".portfolio-site")).toHaveAttribute("data-theme", "light");
+    });
+
+    it("applies the admin-selected dark theme", () => {
+        const { container } = render(<PublicSite profile={{ name: "Rondale", theme: "dark" }} />);
+        expect(container.querySelector(".portfolio-site")).toHaveAttribute("data-theme", "dark");
+    });
+
     it("shows the chat widget by default", () => {
         render(<PublicSite profile={{ name: "Rondale" }} />);
         expect(screen.getByRole("button", { name: "Open chat" })).toBeInTheDocument();

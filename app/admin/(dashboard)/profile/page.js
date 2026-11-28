@@ -57,6 +57,32 @@ function AssistantHiringFactsFields({ profile }) {
     );
 }
 
+function PortfolioThemeField({ profile }) {
+    if (!profile || !("theme" in profile)) {
+        return (
+            <p className="admin-note">
+                Run supabase/portfolio_theme_migration.sql in the Supabase SQL Editor to enable the portfolio and admin light/dark theme control.
+            </p>
+        );
+    }
+
+    return (
+        <div className="admin-field">
+            <label className="admin-label" htmlFor="portfolio-theme">Public portfolio theme</label>
+            <select
+                id="portfolio-theme"
+                name="theme"
+                className="admin-input"
+                defaultValue={profile.theme === "dark" ? "dark" : "light"}
+            >
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+            <p className="admin-hint">Applies to both the public portfolio and the admin interface.</p>
+        </div>
+    );
+}
+
 export default async function ProfileAdminPage() {
     const { data: profile, error } = await supabaseAdmin.from("profile").select("*").eq("id", 1).maybeSingle();
 
@@ -67,7 +93,7 @@ export default async function ProfileAdminPage() {
 
     return (
         <div>
-            <PageHeader title="Profile" description="Your name, intro, links, photo and resume: the hero, navbar, footer and contact section all read from here." />
+            <PageHeader title="Profile" description="Manage your intro, theme, links, photo and resume. These settings are shared across the portfolio." />
 
             {error && <ErrorState message={error.message} />}
 
@@ -85,6 +111,11 @@ export default async function ProfileAdminPage() {
                             </div>
                             <Field label="Tagline" name="tagline" defaultValue={profile?.tagline} hint="One line under your name." optional />
                             <Field label="Bio" name="bio" defaultValue={profile?.bio} textarea rows={4} optional />
+                        </fieldset>
+
+                        <fieldset className="admin-fieldset">
+                            <legend className="admin-fieldset__legend">Appearance</legend>
+                            <PortfolioThemeField profile={profile} />
                         </fieldset>
 
                         <fieldset className="admin-fieldset">

@@ -14,12 +14,17 @@ export async function updateProfileAction(formData) {
     const linkedin = formData.get("linkedin")?.toString() || "";
     const facebook = formData.get("facebook")?.toString() || "";
     const instagram = formData.get("instagram")?.toString() || "";
+    const themeValue = formData.get("theme");
+    const theme = themeValue === null ? undefined : themeValue.toString();
 
     if (!isValidEmail(email)) throw new Error("Please enter a valid email address.");
     if (!isValidUrl(github)) throw new Error("GitHub URL must be a valid http(s) link.");
     if (!isValidUrl(linkedin)) throw new Error("LinkedIn URL must be a valid http(s) link.");
     if (!isValidUrl(facebook)) throw new Error("Facebook URL must be a valid http(s) link.");
     if (!isValidUrl(instagram)) throw new Error("Instagram URL must be a valid http(s) link.");
+    if (theme !== undefined && theme !== "light" && theme !== "dark") {
+        throw new Error("Theme must be light or dark.");
+    }
     // Only present once the profile_stats migration has run (the form hides the
     // inputs until then), so older databases keep saving without the column.
     const stats = formData.has("stat_value_1") ? parseStatsForm(formData) : undefined;
@@ -50,6 +55,7 @@ export async function updateProfileAction(formData) {
         location: formData.get("location")?.toString() || "",
         status_label: formData.get("status_label")?.toString() || "Open to work",
         available: formData.get("available") === "on",
+        ...(theme !== undefined && { theme }),
         ...(stats && { stats }),
         updated_at: new Date().toISOString(),
     };
@@ -72,7 +78,7 @@ export async function updateProfileAction(formData) {
         await deleteAsset(existingResumeUrl);
     }
 
-    revalidatePath("/");
+    revalidatePath("/", "layout");
     revalidatePath("/admin/profile");
 }
 

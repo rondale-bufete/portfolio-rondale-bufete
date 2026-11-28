@@ -7,6 +7,7 @@ create table if not exists profile (
   role text not null default '',
   tagline text not null default '',
   bio text not null default '',
+  theme text not null default 'light' check (theme in ('light', 'dark')),
   email text not null default '',
   github text not null default '',
   linkedin text not null default '',

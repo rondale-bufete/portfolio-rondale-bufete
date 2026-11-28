@@ -110,7 +110,8 @@ supabase/
 ├── social_links_migration.sql  # Adds Facebook and Instagram links to the profile
 ├── chat_widget_toggle_migration.sql # Adds the admin show/hide switch for the chat widget
 ├── profile_stats_migration.sql # Adds the editable headline numbers under the homepage intro
-└── chat_assistant_profile_migration.sql # Adds editable hiring facts for assistant answers
+├── chat_assistant_profile_migration.sql # Adds editable hiring facts for assistant answers
+└── portfolio_theme_migration.sql # Adds the light/dark theme setting for the portfolio and admin
 ```
 
 ---
@@ -125,7 +126,7 @@ npm install
 
 1. Create a [Supabase](https://supabase.com) project.
 2. In the Supabase SQL Editor, run the migrations **in order**:
-   `schema.sql` → `sections_migration.sql` → `project_images_migration.sql` → `experience_migration.sql` → `github_section_migration.sql` → `chat_migration.sql` → `migration_modernist_v2.sql` → `social_links_migration.sql` → `chat_widget_toggle_migration.sql` → `profile_stats_migration.sql` → `chat_assistant_profile_migration.sql`.
+   `schema.sql` → `sections_migration.sql` → `project_images_migration.sql` → `experience_migration.sql` → `github_section_migration.sql` → `chat_migration.sql` → `migration_modernist_v2.sql` → `social_links_migration.sql` → `chat_widget_toggle_migration.sql` → `profile_stats_migration.sql` → `chat_assistant_profile_migration.sql` → `portfolio_theme_migration.sql`.
 3. Copy `.env.local.example` to `.env.local` and fill in the values (see below).
 4. Get a [Gemini API key](https://aistudio.google.com/app/apikey) if you want the chat assistant enabled.
 5. Run the dev server:
