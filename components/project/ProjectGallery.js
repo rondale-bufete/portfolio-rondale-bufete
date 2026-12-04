@@ -1,105 +1,168 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import ImageLightbox from "./ImageLightbox";
 import { ArrowLeftIcon, ArrowRightIcon } from "../icons";
 
-// Every screenshot is drawn at the same height and keeps its own width, so
-// tall phone captures sit side by side while wide web captures fill the
-// stage — without storing image dimensions, and without the stage height
-// shifting as images load.
 export default function ProjectGallery({ images = [], title }) {
-    const stripRef = useRef(null);
+    const swipeStartRef = useRef(null);
+    const suppressClickRef = useRef(false);
     const [openIndex, setOpenIndex] = useState(null);
-    const [scroll, setScroll] = useState({ canGoBack: false, canGoForward: false });
-
-    const updateScroll = useCallback(() => {
-        const strip = stripRef.current;
-        if (!strip) return;
-        const maxScroll = strip.scrollWidth - strip.clientWidth;
-        const canGoBack = strip.scrollLeft > 1;
-        const canGoForward = strip.scrollLeft < maxScroll - 1;
-        setScroll((current) =>
-            current.canGoBack === canGoBack && current.canGoForward === canGoForward ? current : { canGoBack, canGoForward }
-        );
-    }, []);
-
-    useEffect(() => {
-        updateScroll();
-        window.addEventListener("resize", updateScroll);
-        return () => window.removeEventListener("resize", updateScroll);
-    }, [updateScroll]);
+    const [activeIndex, setActiveIndex] = useState(0);
 
     if (images.length === 0) return null;
 
-    function scrollStrip(direction) {
-        const strip = stripRef.current;
-        if (!strip) return;
-        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        strip.scrollBy({ left: direction * strip.clientWidth * 0.8, behavior: prefersReducedMotion ? "auto" : "smooth" });
+    const count = images.length;
+    const previousIndex = (activeIndex + count - 1) % count;
+    const nextIndex = (activeIndex + 1) % count;
+
+    function handlePointerDown(event) {
+        if (event.pointerType === "touch") {
+            swipeStartRef.current = event.clientX;
+            suppressClickRef.current = false;
+        }
     }
 
-    const count = images.length;
-    const isScrollable = scroll.canGoBack || scroll.canGoForward;
+    function handlePointerUp(event) {
+        if (swipeStartRef.current === null) return;
+
+        const distance = event.clientX - swipeStartRef.current;
+        swipeStartRef.current = null;
+        if (Math.abs(distance) < 48) return;
+
+        suppressClickRef.current = true;
+        setActiveIndex((current) => (current + (distance < 0 ? 1 : count - 1)) % count);
+        window.setTimeout(() => {
+            suppressClickRef.current = false;
+        }, 0);
+    }
+
+    function suppressSwipeClick(event) {
+        if (!suppressClickRef.current) return;
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClickRef.current = false;
+    }
 
     return (
         <section className="project-gallery" aria-label="Screenshots">
             <div className="project-gallery__inner">
                 <div className="project-gallery__header">
                     <p>Project preview</p>
-                    <p>{count} {count === 1 ? "screenshot" : "screenshots"}</p>
+                    <p aria-live="polite" aria-label={`Screenshot ${activeIndex + 1} of ${count}`}>
+                        {String(activeIndex + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+                    </p>
                 </div>
-                <ul ref={stripRef} className="project-gallery__strip" onScroll={updateScroll}>
-                    {images.map((src, index) => (
-                        <li key={src} className="project-gallery__item">
-                            <button
-                                type="button"
-                                className="project-gallery__shot"
-                                onClick={() => setOpenIndex(index)}
-                                aria-label={`Enlarge screenshot ${index + 1} of ${count}`}
-                            >
+                <div
+                    className={`project-gallery__viewport ${count === 1 ? "project-gallery__viewport--single" : ""}`}
+                    onPointerDown={handlePointerDown}
+                    onPointerUp={handlePointerUp}
+                    onPointerCancel={() => { swipeStartRef.current = null; }}
+                    onClickCapture={suppressSwipeClick}
+                >
+                    {count > 1 && (
+                        <button
+                            type="button"
+                            className="project-gallery__preview project-gallery__preview--previous"
+                            onClick={() => setActiveIndex(previousIndex)}
+                            aria-label="Previous screenshot"
+                        >
+                            <span className="project-gallery__preview-frame">
                                 <Image
-                                    src={src}
+                                    src={images[previousIndex]}
                                     alt=""
-                                    width={1600}
-                                    height={1000}
-                                    sizes="(max-width: 700px) 100vw, 1280px"
-                                    loading={index === 0 ? "eager" : "lazy"}
-                                    onLoad={updateScroll}
-                                    className="project-gallery__image"
+                                    width={640}
+                                    height={400}
+                                    sizes="(max-width: 900px) 120px, 220px"
+                                    className="project-gallery__preview-image"
                                 />
-                            </button>
-                        </li>
-                    ))}
-                </ul>
+                            </span>
+                            <span className="project-gallery__preview-caption">
+                                <ArrowLeftIcon size={15} />
+                                {String(previousIndex + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+                            </span>
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        className="project-gallery__shot"
+                        onClick={() => setOpenIndex(activeIndex)}
+                        aria-label={`Enlarge screenshot ${activeIndex + 1} of ${count}`}
+                    >
+                        <Image
+                            key={images[activeIndex]}
+                            src={images[activeIndex]}
+                            alt=""
+                            width={1600}
+                            height={1000}
+                            sizes="(max-width: 700px) 100vw, (max-width: 1320px) 74vw, 980px"
+                            loading={activeIndex === 0 ? "eager" : "lazy"}
+                            className="project-gallery__image"
+                        />
+                    </button>
+                    {count > 1 && (
+                        <button
+                            type="button"
+                            className="project-gallery__preview project-gallery__preview--next"
+                            onClick={() => setActiveIndex(nextIndex)}
+                            aria-label="Next screenshot"
+                        >
+                            <span className="project-gallery__preview-frame">
+                                <Image
+                                    src={images[nextIndex]}
+                                    alt=""
+                                    width={640}
+                                    height={400}
+                                    sizes="(max-width: 900px) 120px, 220px"
+                                    className="project-gallery__preview-image"
+                                />
+                            </span>
+                            <span className="project-gallery__preview-caption">
+                                {String(nextIndex + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+                                <ArrowRightIcon size={15} />
+                            </span>
+                        </button>
+                    )}
+                </div>
 
-                {count > 1 && (
-                    <div className="project-gallery__bar">
-                        {isScrollable && (
-                            <div className="project-gallery__controls">
+                <div className="project-gallery__bar">
+                    {count > 1 && (
+                        <div className="project-gallery__thumbnails" role="group" aria-label="Choose a screenshot">
+                            {images.map((src, index) => (
                                 <button
+                                    key={src}
                                     type="button"
-                                    className="project-gallery__control"
-                                    onClick={() => scrollStrip(-1)}
-                                    disabled={!scroll.canGoBack}
-                                    aria-label="Scroll to earlier screenshots"
+                                    className="project-gallery__thumbnail"
+                                    onClick={() => setActiveIndex(index)}
+                                    aria-label={`Go to screenshot ${index + 1} of ${count}`}
+                                    aria-pressed={index === activeIndex}
                                 >
-                                    <ArrowLeftIcon />
+                                    <span className="project-gallery__thumbnail-frame">
+                                        <Image
+                                            src={src}
+                                            alt=""
+                                            width={160}
+                                            height={100}
+                                            sizes="84px"
+                                            className="project-gallery__thumbnail-image"
+                                        />
+                                    </span>
+                                    <span className="project-gallery__thumbnail-number">
+                                        {String(index + 1).padStart(2, "0")}
+                                    </span>
                                 </button>
-                                <button
-                                    type="button"
-                                    className="project-gallery__control"
-                                    onClick={() => scrollStrip(1)}
-                                    disabled={!scroll.canGoForward}
-                                    aria-label="Scroll to later screenshots"
-                                >
-                                    <ArrowRightIcon />
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                )}
+                            ))}
+                        </div>
+                    )}
+                    <button
+                        type="button"
+                        className="project-gallery__fullscreen"
+                        onClick={() => setOpenIndex(activeIndex)}
+                    >
+                        View fullscreen
+                    </button>
+                </div>
             </div>
 
             {openIndex !== null && (
