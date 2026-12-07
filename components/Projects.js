@@ -68,8 +68,14 @@ function FeaturedProject({ project, index }) {
                 <Morph name={`project-title-${project.id}`}>
                     <h3 className="featured-project__title">{project.title}</h3>
                 </Morph>
-                <p className="featured-project__summary">{summaryOf(project, 220)}</p>
-                {project.outcome && <p className="featured-project__outcome">{project.outcome}</p>}
+                {project.outcome?.trim() ? (
+                    <dl className="featured-project__outcome">
+                        <dt className="project-outcome__label">Outcome</dt>
+                        <dd>{project.outcome.trim()}</dd>
+                    </dl>
+                ) : (
+                    <p className="featured-project__summary">{summaryOf(project, 220)}</p>
+                )}
                 <TagList tags={project.tags} limit={4} />
                 <span className="featured-project__cta">
                     Read the case study
