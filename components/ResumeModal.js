@@ -1,11 +1,25 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
+import { createPortal } from "react-dom";
 import { useModalBehavior } from "./useModalBehavior";
 
 function getResumeFilename(name) {
     const cleaned = (name || "resume").trim().replace(/\s+/g, "-");
     return `${cleaned}-Resume.pdf`;
+}
+
+export function ResumePreviewButton({ profile, className }) {
+    const [host, setHost] = useState(null);
+    return (
+        <>
+            <button type="button" className={className} aria-haspopup="dialog"
+                onClick={event => setHost(event.currentTarget.closest(".portfolio-site") || document.body)}>
+                View resume
+            </button>
+            {host && createPortal(<ResumeModal profile={profile} onClose={() => setHost(null)} />, host)}
+        </>
+    );
 }
 
 export default function ResumeModal({ profile, onClose }) {

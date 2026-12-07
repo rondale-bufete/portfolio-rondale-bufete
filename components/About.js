@@ -1,5 +1,6 @@
 import Image from "next/image";
 import SkillsAtlas from "./SkillsAtlas";
+import { ResumePreviewButton } from "./ResumeModal";
 
 import { ExternalLinkIcon } from "./icons";
 
@@ -81,10 +82,7 @@ export default function About({ profile, experience = [], skills = [], education
                     )}
 
                     {profile?.resumeUrl && (
-                        <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="button button--outline about__resume">
-                            View resume
-                            <ExternalLinkIcon size={14} />
-                        </a>
+                        <ResumePreviewButton profile={profile} className="button button--outline about__resume" />
                     )}
                 </aside>
 
