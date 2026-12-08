@@ -961,6 +961,11 @@ details[open] > .admin-row__summary .admin-row__chevron { transform: rotate(90de
 .admin-field { display: flex; min-width: 0; flex-direction: column; }
 .admin-label { display: block; margin-bottom: 6px; color: var(--color-text); font-size: 14px; font-weight: 600; }
 .admin-label__optional { margin-left: 6px; color: var(--color-muted); font-weight: 400; }
+.admin-password-input { position: relative; }
+.admin-password-input .admin-input { padding-right: 48px; }
+.admin-password-input__toggle { position: absolute; top: 50%; right: 1px; display: grid; width: 42px; height: 42px; transform: translateY(-50%); place-items: center; border: 0; background: transparent; color: var(--color-muted); cursor: pointer; }
+.admin-password-input__toggle:hover { color: var(--color-text); }
+.admin-password-input__toggle:focus-visible { border-radius: 2px; outline: 2px solid var(--color-accent); outline-offset: -3px; }
 .admin-input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--color-border-strong); border-radius: 0; background: var(--color-bg); color: var(--color-text); font-size: 15px; line-height: 1.5; transition: border-color 160ms ease, background-color 160ms ease, box-shadow 200ms ease; }
 .admin-input::placeholder { color: var(--color-muted); }
 .admin-input:hover:not(:disabled) { border-color: var(--color-faint); }

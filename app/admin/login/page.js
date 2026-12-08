@@ -1,13 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { loginAction } from "../auth-actions";
-import { AlertIcon } from "@/components/icons";
+import { AlertIcon, EyeIcon, EyeOffIcon } from "@/components/icons";
 import Logo from "@/components/Logo";
 
 const initialState = { error: null };
 
 export default function LoginPage() {
+    const [showPassword, setShowPassword] = useState(false);
     const [state, formAction, isPending] = useActionState(
         async (_prevState, formData) => {
             const result = await loginAction(formData);
@@ -38,17 +39,28 @@ export default function LoginPage() {
                         <label className="admin-label" htmlFor="password">
                             Password
                         </label>
-                        <input
-                            id="password"
-                            name="password"
-                            type="password"
-                            autoComplete="current-password"
-                            required
-                            autoFocus
-                            aria-invalid={state?.error ? true : undefined}
-                            aria-describedby={state?.error ? "login-error" : undefined}
-                            className="admin-input"
-                        />
+                        <div className="admin-password-input">
+                            <input
+                                id="password"
+                                name="password"
+                                type={showPassword ? "text" : "password"}
+                                autoComplete="current-password"
+                                required
+                                autoFocus
+                                aria-invalid={state?.error ? true : undefined}
+                                aria-describedby={state?.error ? "login-error" : undefined}
+                                className="admin-input"
+                            />
+                            <button
+                                type="button"
+                                className="admin-password-input__toggle"
+                                aria-label={showPassword ? "Hide password" : "Show password"}
+                                aria-pressed={showPassword}
+                                onClick={() => setShowPassword((visible) => !visible)}
+                            >
+                                {showPassword ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
+                            </button>
+                        </div>
                     </div>
 
                     {state?.error && (
