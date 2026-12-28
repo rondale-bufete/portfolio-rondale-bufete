@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { FEATURED_COUNT } from "@/lib/projectDetail";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
     createProjectAction,
@@ -36,7 +37,7 @@ export default async function ProjectsAdminPage() {
         <div>
             <PageHeader
                 title="Projects"
-                description="In homepage order. The first two get the large case-study layout; every project has its own page."
+                description={`The first ${FEATURED_COUNT} projects are featured case studies. The rest appear as compact cards. Add live and source URLs for direct homepage links.`}
             />
 
             <div className="admin-stack">
@@ -111,7 +112,7 @@ function ProjectRow({ project, index, isFirst, isLast }) {
                     <span>
                         {images.length} {images.length === 1 ? "image" : "images"}
                     </span>
-                    {index < 2 && <span>Featured</span>}
+                    {index < FEATURED_COUNT && <span>Featured</span>}
                 </>
             }
             actions={<ReorderControls label={project.title} isFirst={isFirst} isLast={isLast} onMoveUp={handleMoveUp} onMoveDown={handleMoveDown} />}
@@ -147,7 +148,7 @@ function ProjectFields({ project }) {
                 defaultValue={project?.description}
                 textarea
                 rows={6}
-                hint="The first paragraph is the card summary. Separate paragraphs with a blank line."
+                hint="Start with a short summary of what you built and why. For case studies, add paragraphs about your decisions, trade-offs and challenges, separated by blank lines."
             />
             <Field
                 label="Tags"

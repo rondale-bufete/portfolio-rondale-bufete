@@ -2,9 +2,7 @@
 
 import { Fragment, useState } from "react";
 import Image from "next/image";
-import PointerSpotlight from "./motion/PointerSpotlight";
-import TechIcon from "./TechIcon";
-import { ArrowDownIcon } from "./icons";
+import { ArrowDownIcon, MailIcon, EyeIcon } from "./icons";
 import { initials } from "@/lib/format";
 import ResumeModal from "./ResumeModal";
 import { track } from "@vercel/analytics/react";
@@ -53,33 +51,26 @@ function StatValue({ value, index }) {
     );
 }
 
-export default function Hero({ profile, projects = [], skills = [] }) {
+export default function Hero({ profile, projects = [] }) {
     const [showResume, setShowResume] = useState(false);
     if (!profile) return null;
 
-    const coreStack = skills.flatMap((group) => group.items).slice(0, 6);
     const stats = profile.stats ?? [];
     const heroImage = profile.photo || projects[0]?.imageUrl;
     const available = profile.available !== false;
+    const names = (profile.name || "").trim().split(/\s+/);
+    const lastWord = names.length > 1 ? names.pop() : null;
 
     return (
         <>
         <section id="work" className="hero" aria-labelledby="hero-title">
-            <PointerSpotlight />
             <div className="container hero__inner">
                 <div className="hero__copy">
-                    <div className="hero__meta">
-                        {profile.role && <p className="hero__role">{profile.role}</p>}
-                        {profile.available && (
-                            <p className="hero__status">
-                                <span className="hero__status-dot" aria-hidden="true" />
-                                {sentenceCase(profile.statusLabel) || "Open to work"}
-                            </p>
-                        )}
-                    </div>
+                    {profile.role && <p className="hero__role">{profile.role}</p>}
 
                     <h1 id="hero-title" className="hero__title">
-                        <RevealWords text={profile.name} startDelay={120} />
+                        <RevealWords text={names.join(" ")} startDelay={60} />
+                        {lastWord && <> <span className="hero__accent"><RevealWords text={lastWord} startDelay={220} /></span></>}
                     </h1>
                     {profile.tagline && <p className="hero__tagline">{profile.tagline}</p>}
                     {profile.bio && <p className="hero__bio">{profile.bio}</p>}
@@ -87,8 +78,8 @@ export default function Hero({ profile, projects = [], skills = [] }) {
                     <div className="hero__actions">
                         {available ? (
                             <a href="#contact" className="button button--primary">
+                                <MailIcon size={17} />
                                 Let’s work together
-                                <ArrowDownIcon size={16} />
                             </a>
                         ) : (
                             <a href="#projects" className="button button--primary">
@@ -99,6 +90,7 @@ export default function Hero({ profile, projects = [], skills = [] }) {
                         {available ? (
                             <a href="#projects" className="button button--ghost">
                                 View my projects
+                                <ArrowDownIcon size={16} />
                             </a>
                         ) : (
                             <a href="#about" className="button button--ghost">
@@ -113,33 +105,23 @@ export default function Hero({ profile, projects = [], skills = [] }) {
                                     // Analytics must never block resume access.
                                 }
                                 setShowResume(true);
-                            }} className="button button--outline">
+                            }} className="hero__resume">
+                                <EyeIcon size={17} />
                                 View resume
                             </button>
                         )}
                     </div>
-
-                    {coreStack.length > 0 && (
-                        <ul className="hero__stack" aria-label="Core technologies">
-                            {coreStack.map((item, index) => (
-                                <li key={item} className="tech-tag" style={{ "--i": index }}>
-                                    <TechIcon name={item} bare />
-                                    {item}
-                                </li>
-                            ))}
-                        </ul>
-                    )}
                 </div>
 
                 <figure className="hero__portrait">
-                    <div className="hero__frame">
+                    <div className={`hero__frame${profile.photo ? "" : " hero__frame--preview"}`}>
                         {heroImage ? (
                             <Image
                                 src={heroImage}
                                 alt={profile.photo ? `${profile.name} portrait` : `${projects[0]?.title} project preview`}
                                 fill
                                 preload
-                                sizes="(max-width: 700px) 90vw, 40vw"
+                                sizes="(max-width: 700px) 104px, (max-width: 1000px) 38vw, 360px"
                                 className="hero__image"
                             />
                         ) : (
@@ -148,9 +130,15 @@ export default function Hero({ profile, projects = [], skills = [] }) {
                             </div>
                         )}
                     </div>
-                    {profile.location && (
-                        <figcaption className="hero__location">
-                            <span>Based in</span> {profile.location}
+                    {(profile.available || profile.location) && (
+                        <figcaption className="hero__caption">
+                            {profile.available && (
+                                <span className="hero__status">
+                                    <span className="hero__status-dot" aria-hidden="true" />
+                                    {sentenceCase(profile.statusLabel) || "Open to work"}
+                                </span>
+                            )}
+                            {profile.location && <span className="hero__location">{profile.location}</span>}
                         </figcaption>
                     )}
                 </figure>

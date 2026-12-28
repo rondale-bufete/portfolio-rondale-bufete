@@ -7,7 +7,7 @@ import ProjectSection from "@/components/project/ProjectSection";
 import ProjectHighlights from "@/components/project/ProjectHighlights";
 import ProjectPager from "@/components/project/ProjectPager";
 import { splitParagraphs } from "@/lib/format";
-import { adjacentProjects } from "@/lib/projectDetail";
+import { adjacentProjects, FEATURED_COUNT } from "@/lib/projectDetail";
 import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
@@ -33,7 +33,7 @@ export default async function ProjectDetailsPage({ params }) {
 
     if (!project) notFound();
 
-    const { previous, next } = adjacentProjects(data.projects, project.id);
+    const { previous, next } = adjacentProjects(data.projects.slice(0, FEATURED_COUNT), project.id);
 
     // The first paragraph is the lead under the title; the rest becomes the
     // Overview, so a one-paragraph description is never shown twice.

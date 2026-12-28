@@ -1,8 +1,24 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import About from "./About";
 
 const baseCert = { title: "Responsive Web Design", issuer: "freeCodeCamp", url: "https://example.test/verify" };
+
+describe("Experience timeline", () => {
+    it("keeps the lead visible and expands the rest of the role in place", () => {
+        render(<About experience={[
+            { company: "Acme", period: "2025 — Present", role: "Developer", bullets: ["Built the app. Shipped it.", "Added tests."] },
+            { company: "Studio", period: "2024", role: "Intern", bullets: ["Designed forms."] },
+        ]} />);
+        expect(screen.getByText("Built the app.")).toBeVisible();
+        expect(screen.getByText("Developer").closest("li")).toHaveAttribute("data-current");
+        expect(screen.getByText("Shipped it.")).not.toBeVisible();
+        fireEvent.click(screen.getByText("More about this role"));
+        expect(screen.getByText("Shipped it.")).toBeVisible();
+        expect(screen.getByText("Added tests.")).toBeVisible();
+        expect(screen.getByText("Designed forms.")).toBeVisible();
+    });
+});
 
 describe("About certifications", () => {
     it("shows the certificate image when one is set", () => {
@@ -16,11 +32,10 @@ describe("About certifications", () => {
         expect(screen.getByText("FR")).toBeInTheDocument();
     });
 
-    it("opens the resume in a new tab instead of forcing a download", () => {
+    it("opens the resume preview from the sidebar", () => {
         render(<About profile={{ resumeUrl: "https://example.test/cv.pdf" }} />);
-        const link = screen.getByRole("link", { name: /view resume/i });
-        expect(link).toHaveAttribute("target", "_blank");
-        expect(link).not.toHaveAttribute("download");
+        fireEvent.click(screen.getByRole("button", { name: /view resume/i }));
+        expect(screen.getByRole("dialog")).toBeVisible();
     });
 });
 

@@ -61,15 +61,36 @@ describe("Projects", () => {
         const featured = screen.getAllByRole("link", { name: /read the case study/i });
         expect(featured).toHaveLength(2);
         expect(featured[0]).toHaveAttribute("href", "/projects/1");
-        expect(within(featured[0]).getByText("Cut billing time in half")).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: /Side Project/ })).not.toHaveTextContent(/read the case study/i);
+        const card = within(screen.getByRole("article", { name: "Client App" }));
+        expect(card.getByText("Cut billing time in half")).toBeInTheDocument();
+        expect(card.getByText("A client project")).toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: /Side Project/ })).not.toBeInTheDocument();
+    });
+
+    it("keeps direct links and case studies tied to the same projects when filtering", async () => {
+        const user = userEvent.setup();
+        const liveUrl = "https://example.com";
+        const repoUrl = "https://github.com/example/app";
+        render(<Projects projects={[
+            { ...projects[0], liveUrl, repoUrl },
+            projects[1],
+            { ...projects[2], provenance: "Client", repoUrl },
+        ]} />);
+
+        expect(screen.getByRole("link", { name: /Live demo for Client App/i })).toHaveAttribute("href", liveUrl);
+        expect(screen.getByRole("link", { name: /Source code for Client App/i })).toHaveAttribute("href", repoUrl);
+        await user.click(screen.getByRole("button", { name: /Client 2/i }));
+        expect(screen.getByRole("link", { name: /read the case study/i })).toHaveAttribute("href", "/projects/1");
+        const compact = within(screen.getByRole("article", { name: "Side Project" }));
+        expect(compact.getByRole("link")).toHaveAttribute("href", repoUrl);
+        expect(compact.getByRole("link")).toHaveAttribute("rel", "noopener noreferrer");
     });
 
     it("shows at most three tags on a card and counts the rest", () => {
         const tagged = { id: "4", title: "Tagged", description: "Lots of tools", tags: ["A", "B", "C", "D", "E"], provenance: "Personal", year: "2022", outcome: "" };
         render(<Projects projects={[...projects, tagged]} />);
 
-        const card = screen.getByRole("link", { name: /Tagged/ });
+        const card = screen.getByRole("article", { name: "Tagged" });
         expect(within(card).getByText("+2")).toBeInTheDocument();
         expect(within(card).queryByText("D")).not.toBeInTheDocument();
     });
@@ -79,6 +100,7 @@ describe("Projects", () => {
             available: true,
             username: "example",
             year: 2026,
+            availableYears: [2026],
             totalContributions: 42,
             weeks: [],
         };

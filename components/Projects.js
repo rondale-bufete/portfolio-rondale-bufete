@@ -6,14 +6,12 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import SectionHeader from "./SectionHeader";
 import PublicGitHubContributions from "./PublicGitHubContributions";
 import Morph from "./motion/Morph";
-import { ArrowRightIcon, GitHubIcon } from "./icons";
+import { ArrowRightIcon, ExternalLinkIcon, GitHubIcon } from "./icons";
 import { splitParagraphs, stripProtocol, truncate } from "@/lib/format";
 import { hasFinePointer, prefersReducedMotion } from "@/lib/motion";
-import { provenanceLabel } from "@/lib/projectDetail";
+import { FEATURED_COUNT, provenanceLabel } from "@/lib/projectDetail";
 
 const PROVENANCE_ORDER = ["Client", "Personal"];
-// The first projects in admin order get the large treatment under "All".
-const FEATURED_COUNT = 2;
 
 function summaryOf(project, maxLength) {
     return truncate(splitParagraphs(project.description)[0], maxLength);
@@ -55,10 +53,36 @@ function ProjectCover({ project, sizes, className }) {
     );
 }
 
-function FeaturedProject({ project, index }) {
+function ProjectActions({ project, caseStudy }) {
+    const links = [
+        { href: project.liveUrl?.trim(), label: "Live demo" },
+        { href: project.repoUrl?.trim(), label: "Source code" },
+    ].filter(({ href }) => href && /^https?:\/\//i.test(href));
+    if (!caseStudy && !links.length) return null;
+
     return (
-        <Link
-            href={`/projects/${project.id}`}
+        <div className="project-actions">
+            {caseStudy && (
+                <Link href={`/projects/${project.id}`} className="featured-project__cta">
+                    Read the case study <span className="sr-only">for {project.title}</span>
+                    <ArrowRightIcon size={16} />
+                </Link>
+            )}
+            {links.map(({ href, label }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer">
+                    {label} <span className="sr-only">for {project.title} (opens in a new tab)</span>
+                    <ExternalLinkIcon size={14} />
+                </a>
+            ))}
+        </div>
+    );
+}
+
+function FeaturedProject({ project, index }) {
+    const summary = summaryOf(project, 180);
+    return (
+        <article
+            aria-label={project.title}
             className={`featured-project ${index % 2 === 1 ? "featured-project--flip" : ""}`}
             data-reveal
         >
@@ -68,21 +92,19 @@ function FeaturedProject({ project, index }) {
                 <Morph name={`project-title-${project.id}`}>
                     <h3 className="featured-project__title">{project.title}</h3>
                 </Morph>
-                {project.outcome?.trim() ? (
+                {summary && summary !== project.outcome?.trim() && (
+                    <p className="featured-project__summary">{summary}</p>
+                )}
+                {project.outcome?.trim() && (
                     <dl className="featured-project__outcome">
                         <dt className="project-outcome__label">Outcome</dt>
                         <dd>{project.outcome.trim()}</dd>
                     </dl>
-                ) : (
-                    <p className="featured-project__summary">{summaryOf(project, 220)}</p>
                 )}
                 <TagList tags={project.tags} limit={4} />
-                <span className="featured-project__cta">
-                    Read the case study
-                    <ArrowRightIcon size={16} />
-                </span>
+                <ProjectActions project={project} caseStudy />
             </div>
-        </Link>
+        </article>
     );
 }
 
@@ -105,10 +127,10 @@ function resetTilt(event) {
     ["--tilt-x", "--tilt-y", "--glare-x", "--glare-y"].forEach((property) => card.style.removeProperty(property));
 }
 
-function ProjectCard({ project, index }) {
+function ProjectCard({ project, index, caseStudy }) {
     return (
         <li className="project-grid__item" style={{ "--i": index }}>
-            <Link href={`/projects/${project.id}`} className="project-card" onPointerMove={tiltToward} onPointerLeave={resetTilt}>
+            <article aria-label={project.title} className="project-card" onPointerMove={tiltToward} onPointerLeave={resetTilt}>
                 <ProjectCover project={project} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="project-card__media" />
                 <div className="project-card__body">
                     <ProjectMeta project={project} />
@@ -117,8 +139,9 @@ function ProjectCard({ project, index }) {
                     </Morph>
                     <p className="project-card__summary">{summaryOf(project, 130)}</p>
                     <TagList tags={project.tags} limit={3} />
+                    <ProjectActions project={project} caseStudy={caseStudy} />
                 </div>
-            </Link>
+            </article>
         </li>
     );
 }
@@ -187,7 +210,8 @@ export default function Projects({
     }, [projects]);
 
     const filtered = filter === "All" ? projects : projects.filter((project) => project.provenance === filter);
-    const featured = filter === "All" ? filtered.slice(0, FEATURED_COUNT) : [];
+    const caseStudies = projects.slice(0, FEATURED_COUNT);
+    const featured = filter === "All" ? caseStudies : [];
     const rest = filter === "All" ? filtered.slice(FEATURED_COUNT) : filtered;
 
     return (
@@ -211,7 +235,7 @@ export default function Projects({
                     // Keyed by filter so a new selection remounts the grid and its cards re-enter in sequence.
                     <ul key={filter} className="project-grid" data-reveal>
                         {rest.map((project, index) => (
-                            <ProjectCard key={project.id} project={project} index={index} />
+                            <ProjectCard key={project.id} project={project} index={index} caseStudy={caseStudies.includes(project)} />
                         ))}
                         {profile?.github && (
                             <li

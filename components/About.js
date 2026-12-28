@@ -26,6 +26,41 @@ function Subsection({ id, title, children }) {
     );
 }
 
+const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
+
+function ExperienceMilestone({ entry }) {
+    const { period, role, company, companyUrl, location, bullets } = entry;
+    const [first = "", ...more] = bullets || [];
+    // Some entries store entire paragraphs per bullet. Keep the opening sentence visible.
+    const lead = sentences.segment(first).containing(0)?.segment || "";
+    const details = [first.slice(lead.length).trim(), ...more].filter(Boolean);
+    const current = /\b(present|current|now|ongoing)\b/i.test(period);
+
+    return (
+        <li className="timeline__item" data-current={current || undefined} data-reveal>
+            {period && <p className="timeline__period">{period}</p>}
+            <div className="timeline__story">
+                <h3 className="timeline__role">{role}</h3>
+                <p className="timeline__company">
+                    {companyUrl ? (
+                        <a href={companyUrl} target="_blank" rel="noopener noreferrer">
+                            {company} <ExternalLinkIcon size={13} />
+                        </a>
+                    ) : company}
+                    {location && <span>{location}</span>}
+                </p>
+                {lead && <p className="timeline__lead">{lead}</p>}
+                {details.length > 0 && (
+                    <details className="timeline__details">
+                        <summary>More about this role<span className="sr-only"> at {company}</span></summary>
+                        {details.map((text, index) => <p key={index}>{text}</p>)}
+                    </details>
+                )}
+            </div>
+        </li>
+    );
+}
+
 function CertificationCard({ cert }) {
     const link = cert.url || cert.pdf;
     const Wrapper = link ? "a" : "div";
@@ -91,27 +126,7 @@ export default function About({ profile, experience = [], skills = [], education
                         <Subsection id="about-experience" title="Experience">
                             <ol className="timeline">
                                 {experience.map((exp, index) => (
-                                    <li key={`${exp.company}-${exp.period}-${index}`} className="timeline__item" data-reveal>
-                                        <p className="timeline__period">{exp.period}</p>
-                                        <h3 className="timeline__role">{exp.role}</h3>
-                                        <p className="timeline__company">
-                                            {exp.companyUrl ? (
-                                                <a href={exp.companyUrl} target="_blank" rel="noopener noreferrer">
-                                                    {exp.company}
-                                                </a>
-                                            ) : (
-                                                exp.company
-                                            )}
-                                            {exp.location && <span>{exp.location}</span>}
-                                        </p>
-                                        {exp.bullets?.length > 0 && (
-                                            <ul className="timeline__bullets">
-                                                {exp.bullets.map((bullet, bulletIndex) => (
-                                                    <li key={bulletIndex}>{bullet}</li>
-                                                ))}
-                                            </ul>
-                                        )}
-                                    </li>
+                                    <ExperienceMilestone key={`${exp.company}-${exp.period}-${index}`} entry={exp} />
                                 ))}
                             </ol>
                         </Subsection>
