@@ -11,6 +11,8 @@ const nextConfig = {
     turbopackFileSystemCacheForBuild: false,
   },
   images: {
+    // Serve originals directly so Vercel image optimization limits can't hide portfolio assets.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
